@@ -177,6 +177,11 @@
     from{ -webkit-mask-position:0 0, 0 0; mask-position:0 0, 0 0; }
     to{ -webkit-mask-position:0 0, -360px 0; mask-position:0 0, -360px 0; }
   }
+  /* dark mode: darker overlay over the whole sky (sun + clouds included), under the header text */
+  :root[data-theme="dark"]::after{
+    content:''; position:absolute; top:0; left:0; right:0; height:min(320px, 62vh); z-index:-1; pointer-events:none;
+    background:linear-gradient(180deg, rgba(0,0,0,.56) 0%, rgba(0,0,0,.4) 50%, rgba(0,0,0,.12) 85%, transparent 100%);
+  }
   @media (prefers-reduced-motion: reduce){ html::before{ animation:none !important; } body::after{ transition:none !important; } html{ transition:none !important; } }
   html[data-season="bosonto"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Cg transform='translate(30 50) scale(0.8)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3Cg transform='translate(220 104) scale(0.6)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3C/svg%3E"); }
   html[data-season="grishmo"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Crect x='20' y='56' width='150' height='7' rx='3.5'/%3E%3Crect x='70' y='76' width='110' height='6' rx='3.0'/%3E%3Crect x='210' y='110' width='120' height='7' rx='3.5'/%3E%3Crect x='250' y='130' width='70' height='6' rx='3.0'/%3E%3C/svg%3E"); }
