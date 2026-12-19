@@ -125,39 +125,65 @@
     *{ transition:none !important; animation:none !important; }
   }
 
-  /* ---------- header glow: soft 0 -> 100% gradient in the colour of the selected date's season ---------- */
+  /* ---------- header sky: season-tinted sky, drifting clouds, one sun that follows the real time of day ---------- */
   @property --hs{ syntax:'<color>'; inherits:true; initial-value:transparent; }
-  html{ --hs:transparent; --hs-a:26%; --hs-i:20%; transition:--hs .7s ease; }
-  :root[data-theme="dark"]{ --hs-a:30%; --hs-i:24%; }
+  @property --pt{ syntax:'<color>'; inherits:true; initial-value:transparent; }
+  @property --pb{ syntax:'<color>'; inherits:true; initial-value:transparent; }
+  @property --sun-core{ syntax:'<color>'; inherits:true; initial-value:transparent; }
+  @property --sun-glow{ syntax:'<color>'; inherits:true; initial-value:transparent; }
+  @property --sun-size{ syntax:'<length>'; inherits:true; initial-value:40px; }
+  @property --sun-o{ syntax:'<number>'; inherits:true; initial-value:0; }
+  html{ --hs:transparent; --sky-a:58%; --sun-m:1; --cloud:rgba(255,255,255,.85); --sun-x:50%; --sun-y:140px;
+    transition:--hs .7s ease, --pt 4s ease, --pb 4s ease, --sun-core 4s ease, --sun-glow 4s ease, --sun-size 4s ease, --sun-o 3s ease; }
+  :root[data-theme="dark"]{ --sky-a:40%; --cloud:rgba(205,215,235,.2); }
+  html[data-season="barsha"]{ --sun-m:.4; --cloud:rgba(125,140,165,.55); }
+  html[data-season="sheet"]{ --sun-m:.7; --cloud:rgba(255,255,255,.4); }
+  :root[data-theme="dark"][data-season="sheet"]{ --cloud:rgba(205,215,235,.1); }
+  :root[data-theme="dark"][data-season="barsha"]{ --cloud:rgba(150,165,190,.26); }
+  /* time-of-day palettes (set from JS via data-period) */
+  html[data-period="night"]{ --pt:#4a5a9c; --pb:#9094cc; --sun-core:#fff3c8; --sun-glow:rgba(255,243,200,.3); --sun-size:28px; --sun-o:0; }
+  html[data-period="dawn"]{ --pt:#ffa89a; --pb:#ffd9a8; --sun-core:#ff8a5c; --sun-glow:rgba(255,138,92,.5); --sun-size:50px; --sun-o:1; }
+  html[data-period="morning"]{ --pt:#b9e0ff; --pb:#fff0c4; --sun-core:#ffc93a; --sun-glow:rgba(255,201,58,.45); --sun-size:40px; --sun-o:1; }
+  html[data-period="noon"]{ --pt:#86c5ff; --pb:#e6f4ff; --sun-core:#ffe45c; --sun-glow:rgba(255,228,92,.55); --sun-size:30px; --sun-o:1; }
+  html[data-period="afternoon"]{ --pt:#a8d2ff; --pb:#ffe8b4; --sun-core:#ffb52e; --sun-glow:rgba(255,181,46,.45); --sun-size:38px; --sun-o:1; }
+  html[data-period="sunset"]{ --pt:#d98fb8; --pb:#ffb98a; --sun-core:#ff6a3d; --sun-glow:rgba(255,106,61,.5); --sun-size:54px; --sun-o:1; }
   body{ position:relative; }
   body::before{
-    content:''; position:absolute; left:0; right:0; top:0; height:min(420px, 62vh); z-index:-1; pointer-events:none;
-    background:linear-gradient(180deg, color-mix(in srgb, var(--hs) var(--hs-a), transparent) 0%, color-mix(in srgb, var(--hs) calc(var(--hs-a) * .45), transparent) 45%, transparent 100%);
+    content:''; position:absolute; left:0; right:0; top:0; height:min(320px, 62vh); z-index:-3; pointer-events:none;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--hs) 14%, transparent) 0%, transparent 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--pt) var(--sky-a), transparent) 0%, color-mix(in srgb, var(--pb) calc(var(--sky-a) * .7), transparent) 55%, transparent 100%);
   }
-
+  /* the single sun: glides left -> right, position and look follow the time of day */
   body::after{
-    content:''; position:absolute; top:6px; left:0; right:0; height:212px; z-index:-1; pointer-events:none;
-    background:color-mix(in srgb, var(--hs) var(--hs-i), transparent);
-    /* layer 1: soft fade at both ends; layer 2: the season illustration, tiled and drifting right -> left */
-    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 30%, #000 82%, transparent 100%), var(--ill);
-    mask-image:linear-gradient(90deg, transparent 0, #000 30%, #000 82%, transparent 100%), var(--ill);
+    content:''; position:absolute; left:var(--sun-x); top:var(--sun-y); width:calc(var(--sun-size) * 4); height:calc(var(--sun-size) * 4); z-index:-2; pointer-events:none;
+    transform:translate(-50%, -50%); border-radius:50%; opacity:calc(var(--sun-o) * var(--sun-m));
+    background:radial-gradient(circle closest-side, var(--sun-core) 0 24%, var(--sun-glow) 27%, transparent 100%);
+    transition:left 30s linear, top 30s linear;
+  }
+  /* clouds for the season, drifting right -> left */
+  html::before{
+    content:''; position:absolute; top:12px; left:0; right:0; height:180px; z-index:-1; pointer-events:none;
+    background:var(--cloud);
+    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 25%, #000 80%, transparent 100%), var(--ill);
+    mask-image:linear-gradient(90deg, transparent 0, #000 25%, #000 80%, transparent 100%), var(--ill);
     -webkit-mask-composite:source-in; mask-composite:intersect;
     -webkit-mask-repeat:no-repeat, repeat-x; mask-repeat:no-repeat, repeat-x;
-    -webkit-mask-size:100% 100%, 300px 100%; mask-size:100% 100%, 300px 100%;
+    -webkit-mask-size:100% 100%, 360px 100%; mask-size:100% 100%, 360px 100%;
     -webkit-mask-position:0 0, 0 0; mask-position:0 0, 0 0;
-    animation:ill-drift 48s linear infinite;
+    animation:cloud-drift 70s linear infinite;
   }
-  @keyframes ill-drift{
+  @keyframes cloud-drift{
     from{ -webkit-mask-position:0 0, 0 0; mask-position:0 0, 0 0; }
-    to{ -webkit-mask-position:0 0, -300px 0; mask-position:0 0, -300px 0; }
+    to{ -webkit-mask-position:0 0, -360px 0; mask-position:0 0, -360px 0; }
   }
-  @media (prefers-reduced-motion: reduce){ body::after{ animation:none !important; } }
-  html[data-season="grishmo"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 240' fill='black'%3E%3Ccircle cx='230' cy='96' r='38'/%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M284.0 96.0L304.0 96.0'/%3E%3Cpath d='M276.8 123.0L294.1 133.0'/%3E%3Cpath d='M257.0 142.8L267.0 160.1'/%3E%3Cpath d='M230.0 150.0L230.0 170.0'/%3E%3Cpath d='M203.0 142.8L193.0 160.1'/%3E%3Cpath d='M183.2 123.0L165.9 133.0'/%3E%3Cpath d='M176.0 96.0L156.0 96.0'/%3E%3Cpath d='M183.2 69.0L165.9 59.0'/%3E%3Cpath d='M203.0 49.2L193.0 31.9'/%3E%3Cpath d='M230.0 42.0L230.0 22.0'/%3E%3Cpath d='M257.0 49.2L267.0 31.9'/%3E%3Cpath d='M276.8 69.0L294.1 59.0'/%3E%3C/g%3E%3C/svg%3E"); }
-  html[data-season="barsha"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 240' fill='black'%3E%3Cg%3E%3Ccircle cx='210' cy='82' r='30'/%3E%3Ccircle cx='248' cy='68' r='40'/%3E%3Ccircle cx='288' cy='90' r='28'/%3E%3Crect x='190' y='84' width='128' height='34' rx='17'/%3E%3C/g%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M214 138l-8 22M246 138l-8 22M278 138l-8 22M310 138l-8 22M230 172l-7 18M262 172l-7 18M294 172l-7 18'/%3E%3C/g%3E%3C/svg%3E"); }
-  html[data-season="sharat"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 240' fill='black'%3E%3Cg%3E%3Ccircle cx='214' cy='70' r='22'/%3E%3Ccircle cx='244' cy='60' r='28'/%3E%3Ccircle cx='272' cy='76' r='20'/%3E%3Crect x='196' y='72' width='96' height='24' rx='12'/%3E%3C/g%3E%3Cg fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M250 240C252 200 246 170 236 140M280 240C282 195 292 165 306 138M310 240C308 210 318 190 330 172'/%3E%3C/g%3E%3Cg%3E%3Cellipse cx='236' cy='132' rx='7' ry='20' transform='rotate(-12 236 132)'/%3E%3Cellipse cx='306' cy='130' rx='7' ry='20' transform='rotate(14 306 130)'/%3E%3Cellipse cx='326' cy='164' rx='6' ry='16' transform='rotate(20 326 164)'/%3E%3C/g%3E%3C/svg%3E"); }
-  html[data-season="hemanto"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 240' fill='black'%3E%3Cg transform='translate(220 80) rotate(-25) scale(1)' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 -34C22 -18 22 16 0 34C-22 16 -22 -18 0 -34Z'/%3E%3Cpath d='M0 -22V50'/%3E%3C/g%3E%3Cg transform='translate(286 130) rotate(35) scale(0.8)' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 -34C22 -18 22 16 0 34C-22 16 -22 -18 0 -34Z'/%3E%3Cpath d='M0 -22V50'/%3E%3C/g%3E%3Cg transform='translate(176 150) rotate(70) scale(0.6)' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 -34C22 -18 22 16 0 34C-22 16 -22 -18 0 -34Z'/%3E%3Cpath d='M0 -22V50'/%3E%3C/g%3E%3C/svg%3E"); }
-  html[data-season="sheet"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 240' fill='black'%3E%3Cpath d='M170 128a50 50 0 0 1 100 0z'/%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M130 150H312M160 172H290M192 194H258'/%3E%3C/g%3E%3C/svg%3E"); }
-  html[data-season="bosonto"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 240' fill='black'%3E%3Cpath d='M340 30C290 50 230 90 170 170' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3Cg transform='translate(232 88) scale(1)'%3E%3Ccircle cx='20.0' cy='0.0' r='15'/%3E%3Ccircle cx='6.2' cy='19.0' r='15'/%3E%3Ccircle cx='-16.2' cy='11.8' r='15'/%3E%3Ccircle cx='-16.2' cy='-11.8' r='15'/%3E%3Ccircle cx='6.2' cy='-19.0' r='15'/%3E%3C/g%3E%3Cg transform='translate(292 50) scale(0.7)'%3E%3Ccircle cx='20.0' cy='0.0' r='15'/%3E%3Ccircle cx='6.2' cy='19.0' r='15'/%3E%3Ccircle cx='-16.2' cy='11.8' r='15'/%3E%3Ccircle cx='-16.2' cy='-11.8' r='15'/%3E%3Ccircle cx='6.2' cy='-19.0' r='15'/%3E%3C/g%3E%3Cg transform='translate(188 152) scale(0.8)'%3E%3Ccircle cx='20.0' cy='0.0' r='15'/%3E%3Ccircle cx='6.2' cy='19.0' r='15'/%3E%3Ccircle cx='-16.2' cy='11.8' r='15'/%3E%3Ccircle cx='-16.2' cy='-11.8' r='15'/%3E%3Ccircle cx='6.2' cy='-19.0' r='15'/%3E%3C/g%3E%3C/svg%3E"); }
+  @media (prefers-reduced-motion: reduce){ html::before{ animation:none !important; } body::after{ transition:none !important; } html{ transition:none !important; } }
+  html[data-season="bosonto"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Cg transform='translate(30 50) scale(0.8)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3Cg transform='translate(220 104) scale(0.6)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3C/svg%3E"); }
+  html[data-season="grishmo"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Crect x='20' y='56' width='150' height='7' rx='3.5'/%3E%3Crect x='70' y='76' width='110' height='6' rx='3.0'/%3E%3Crect x='210' y='110' width='120' height='7' rx='3.5'/%3E%3Crect x='250' y='130' width='70' height='6' rx='3.0'/%3E%3C/svg%3E"); }
+  html[data-season="barsha"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Cg transform='translate(0 30) scale(1.4)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3Cg transform='translate(170 66) scale(1.6)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3Cg transform='translate(80 112) scale(1.1)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3Cg transform='translate(250 20) scale(0.9)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3C/svg%3E"); }
+  html[data-season="sharat"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Cg transform='translate(24 46) scale(1.15)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3Cg transform='translate(210 96) scale(0.95)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3Cg transform='translate(150 18) scale(0.55)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3C/svg%3E"); }
+  html[data-season="hemanto"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Crect x='10' y='50' width='170' height='9' rx='4.5'/%3E%3Crect x='60' y='72' width='130' height='8' rx='4.0'/%3E%3Crect x='200' y='98' width='150' height='9' rx='4.5'/%3E%3Crect x='240' y='122' width='90' height='7' rx='3.5'/%3E%3Crect x='10' y='128' width='100' height='7' rx='3.5'/%3E%3C/svg%3E"); }
+  html[data-season="sheet"]{ --ill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' fill='black'%3E%3Crect x='0' y='100' width='360' height='18' rx='9.0'/%3E%3Crect x='40' y='128' width='280' height='14' rx='7.0'/%3E%3Crect x='0' y='152' width='200' height='12' rx='6.0'/%3E%3Cg transform='translate(220 40) scale(0.7)'%3E%3Ccircle cx='30' cy='20' r='20'/%3E%3Ccircle cx='62' cy='12' r='28'/%3E%3Ccircle cx='94' cy='22' r='18'/%3E%3Crect x='6' y='22' width='110' height='22' rx='11'/%3E%3C/g%3E%3C/svg%3E"); }
 
   /* ---------- header ---------- */
   .head{ display:flex; justify-content:space-between; align-items:center; gap:16px 20px; margin-bottom:24px; }
@@ -1189,6 +1215,7 @@
     document.getElementById('carLabel').textContent = (isToday ? 'এখন - ' : 'নির্বাচিত তারিখে - ') + SEASON[cur].bn + 'কাল';
     document.documentElement.style.setProperty('--hs', 'var(--' + cur + ')');
     document.documentElement.setAttribute('data-season', cur);
+    updateSky();
     renderSeasonNow(cur);
     if (cur !== carCur){
       carCur = cur;
@@ -1421,6 +1448,26 @@
   }
   setInterval(refreshArc, 20000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) refreshArc(); });
+
+  /* ---------- header sky: sun position and period follow the clock (Dhaka) against the selected date's sunrise/sunset ---------- */
+  function updateSky(){
+    var sun = calcSun(state.year, state.month, state.day), now = dhakaNow().min;
+    var rise = sun.sunriseMin, set = sun.sunsetMin, p = (now - rise) / (set - rise), per;
+    if (now < rise - 40 || now > set + 40) per = 'night';
+    else if (now < rise + 50) per = 'dawn';
+    else if (p < 0.38) per = 'morning';
+    else if (p < 0.62) per = 'noon';
+    else if (now < set - 50) per = 'afternoon';
+    else per = 'sunset';
+    var c = Math.max(0, Math.min(1, p)), pp = Math.max(-0.1, Math.min(1.1, p));
+    var x = 9 + 82 * pp, y = 224 - Math.sin(Math.PI * c) * 178 + (p < 0 || p > 1 ? 14 : 0);
+    var r = document.documentElement;
+    r.setAttribute('data-period', per);
+    r.style.setProperty('--sun-x', x.toFixed(2) + '%');
+    r.style.setProperty('--sun-y', y.toFixed(1) + 'px');
+  }
+  setInterval(updateSky, 30000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) updateSky(); });
 
   /* ---------- weather forecast (Open-Meteo, Dhaka) ---------- */
   var WX = { data:null, state:'idle', ts:0, mode:'hour', lastKey:'' };
