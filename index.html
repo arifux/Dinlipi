@@ -519,11 +519,11 @@
   .ev-none{ margin:10px 0 0; font-size:16px; line-height:1.6; color:var(--dim); }
   .ev-next{ margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; line-height:1.6; color:var(--dim); }
   .ev-next b{ color:var(--ink); font-weight:600; }
-  .ev-btn{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-top:12px; padding:11px 14px; border-radius:12px; background:var(--fill); font-size:15px; font-weight:600; text-align:left; transition:background-color .15s, transform .15s; }
+  .ev-act{ display:flex; justify-content:flex-end; margin-top:10px; }
+  .ev-btn{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px 6px 10px; border-radius:999px; background:var(--fill); font-size:13.5px; font-weight:600; line-height:1.4; white-space:nowrap; transition:background-color .15s, transform .15s; }
   .ev-btn:hover{ background:var(--fill2); }
-  .ev-btn:active{ transform:scale(.985); }
-  .ev-btn svg{ flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; color:var(--dim); }
-  .ev-btn span{ display:flex; align-items:center; gap:10px; }
+  .ev-btn:active{ transform:scale(.96); }
+  .ev-btn svg{ flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; color:var(--dim); }
   .ev-note{ margin:8px 0 0; font-size:13px; line-height:1.6; color:var(--dim); }
   @media (max-width:420px){ .ev .t{ font-size:17px; } .ev .tg{ max-width:40%; } }
 
@@ -1154,7 +1154,7 @@
       if (nx) h += '<div class="ev-next">পরবর্তী সরকারি ছুটি: <b>' + nx.t + '</b> · '
         + (nx.n === 1 ? 'আগামীকাল' : bnNum(nx.n) + ' দিন পরে') + ' (' + WEEKDAYS_FULL[nx.dow] + ', ' + bnNum(nx.d) + ' ' + MONTHS[nx.m - 1] + ')</div>';
     }
-    h += '<button class="ev-btn" data-action="open-hol" data-value="' + y + '"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>সারা বছরের ছুটির ক্যালেন্ডার</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+    h += '<div class="ev-act"><button class="ev-btn" data-action="open-hol" data-value="' + y + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>সারা বছরের ছুটি<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
     h += '<p class="ev-note">' + (y === 2026
       ? 'সরকারি ছুটি ২০২৬ সালের অনুমোদিত তালিকা অনুযায়ী। ঈদ, শবে বরাত, আশুরা প্রভৃতির তারিখ চাঁদ দেখার ওপর নির্ভর করে বদলাতে পারে।'
       : 'এই বছরের সরকারি ছুটির পূর্ণ তালিকা এখানে যুক্ত নেই; স্থায়ী জাতীয় ছুটি ও ধর্মীয় দিবস নিয়ম ধরে হিসাব করা, তাই তারিখ আনুমানিক।') + '</p></div>';
