@@ -505,6 +505,22 @@
   .cal-line{ background:var(--card2); border-radius:18px; padding:14px 16px; }
   .cal-line .k{ font-size:14px; font-weight:500; color:var(--dim); }
   .cal-line .big{ font-weight:600; font-size:22px; line-height:1.35; margin-top:2px; }
+  .ev-strip{ margin-top:10px; background:var(--card2); border-radius:18px; padding:14px 16px; }
+  .ev-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .ev-head .k{ font-size:14px; font-weight:500; color:var(--dim); }
+  .ev-status{ flex:none; font-size:13px; font-weight:600; line-height:1.4; padding:3px 11px; border-radius:999px; background:color-mix(in srgb, var(--dim) 16%, transparent); }
+  .ev-status.hol{ background:var(--s); color:var(--on); }
+  .ev-list{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+  .ev{ display:flex; align-items:baseline; gap:10px; }
+  .ev i{ flex:none; width:8px; height:8px; border-radius:50%; background:var(--dim); opacity:.55; transform:translateY(-2px); }
+  .ev.h i{ background:var(--s); opacity:1; }
+  .ev .t{ flex:1 1 auto; min-width:0; font-weight:600; font-size:18px; line-height:1.4; }
+  .ev .tg{ flex:none; max-width:46%; text-align:right; font-size:13px; line-height:1.4; color:var(--dim); }
+  .ev-none{ margin:10px 0 0; font-size:16px; line-height:1.6; color:var(--dim); }
+  .ev-next{ margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; line-height:1.6; color:var(--dim); }
+  .ev-next b{ color:var(--ink); font-weight:600; }
+  .ev-note{ margin:8px 0 0; font-size:13px; line-height:1.6; color:var(--dim); }
+  @media (max-width:420px){ .ev .t{ font-size:17px; } .ev .tg{ max-width:40%; } }
 
   footer{ margin-top:40px; font-size:13.5px; color:var(--dim); line-height:1.8; max-width:72ch; }
   footer a{ color:var(--blue); text-underline-offset:2px; }
@@ -1002,6 +1018,114 @@
       bnBig: bnNum(bn.day) + ' ' + BN_MONTHS[bn.monthIdx] + ' ' + bnNum(bn.year) + ' বঙ্গাব্দ',
       hjBig: bnNum(hj.day) + ' ' + HJ_BN[hj.month - 1] + ' ' + bnNum(hj.year) + ' হিজরি'
     };
+  }
+
+
+  /* ---------- special days: government holidays, national & religious days, Bangla-calendar days ---------- */
+  /* kinds: nat = জাতীয় দিবস, rel = ধর্মীয় দিবস, bn = বাংলা পঞ্জিকা, int = আন্তর্জাতিক দিবস, obs = বিশেষ দিন; h = সরকারি ছুটি */
+  var EV_TAG = { nat:'জাতীয় দিবস', rel:'ধর্মীয় দিবস', bn:'বাংলা পঞ্জিকা', int:'আন্তর্জাতিক দিবস', obs:'বিশেষ দিন' };
+  var EV_MOON = ' · চাঁদ দেখা সাপেক্ষে';
+  /* 2026 government holiday list (Public Administration Ministry notification, 9 Nov 2025, plus the later-added days) */
+  var GOV_2026 = {
+    '2-4':[{id:'barat',t:'শবে বরাত',k:'rel',moon:1}],
+    '2-11':[{t:'জাতীয় সংসদ নির্বাচন (ভোটের ছুটি)',k:'nat'}], '2-12':[{t:'জাতীয় সংসদ নির্বাচন (ভোটের ছুটি)',k:'nat'}],
+    '2-21':[{t:'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',k:'nat'}],
+    '3-17':[{id:'qadr',t:'শবে কদর',k:'rel',moon:1}],
+    '3-18':[{t:'ঈদুল ফিতরের ছুটি',k:'rel',moon:1}], '3-19':[{t:'ঈদুল ফিতরের ছুটি',k:'rel',moon:1}],
+    '3-20':[{id:'bida',t:'জুমাতুল বিদা',k:'rel',moon:1},{t:'ঈদুল ফিতরের ছুটি',k:'rel',moon:1}],
+    '3-21':[{id:'fitr',t:'ঈদুল ফিতর',k:'rel',moon:1}],
+    '3-22':[{t:'ঈদুল ফিতরের ছুটি',k:'rel',moon:1}], '3-23':[{t:'ঈদুল ফিতরের ছুটি',k:'rel',moon:1}],
+    '3-26':[{t:'স্বাধীনতা ও জাতীয় দিবস',k:'nat'}],
+    '4-14':[{t:'পহেলা বৈশাখ · বাংলা নববর্ষ',k:'bn'}],
+    '5-1':[{t:'মে দিবস',k:'int'},{t:'বুদ্ধ পূর্ণিমা',k:'rel'}],
+    '5-25':[{t:'ঈদুল আজহার ছুটি',k:'rel',moon:1}], '5-26':[{t:'ঈদুল আজহার ছুটি',k:'rel',moon:1}], '5-27':[{t:'ঈদুল আজহার ছুটি',k:'rel',moon:1}],
+    '5-28':[{id:'adha',t:'ঈদুল আজহা',k:'rel',moon:1}],
+    '5-29':[{t:'ঈদুল আজহার ছুটি',k:'rel',moon:1}], '5-30':[{t:'ঈদুল আজহার ছুটি',k:'rel',moon:1}], '5-31':[{t:'ঈদুল আজহার ছুটি',k:'rel',moon:1}],
+    '6-26':[{id:'ashura',t:'আশুরা',k:'rel',moon:1}],
+    '8-5':[{t:'জুলাই গণ-অভ্যুত্থান দিবস',k:'nat'}],
+    '8-26':[{id:'milad',t:'ঈদে মিলাদুন্নবী',k:'rel',moon:1}],
+    '9-4':[{t:'জন্মাষ্টমী',k:'rel'}],
+    '10-20':[{t:'দুর্গাপূজা · মহানবমী',k:'rel'}], '10-21':[{t:'দুর্গাপূজা · বিজয়া দশমী',k:'rel'}], '10-22':[{t:'দুর্গাপূজার ছুটি',k:'rel'}],
+    '11-7':[{t:'জাতীয় বিপ্লব ও সংহতি দিবস',k:'nat'}],
+    '12-16':[{t:'বিজয় দিবস',k:'nat'}],
+    '12-25':[{t:'বড়দিন',k:'rel'}]
+  };
+  /* fixed dates every year; h = government holiday (from = first year it applies) */
+  var EV_FIXED = {
+    '1-1':[{t:'ইংরেজি নববর্ষ',k:'obs'}],
+    '2-21':[{t:'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',k:'nat',h:1}],
+    '3-8':[{t:'আন্তর্জাতিক নারী দিবস',k:'int'}],
+    '3-25':[{t:'গণহত্যা দিবস',k:'nat'}],
+    '3-26':[{t:'স্বাধীনতা ও জাতীয় দিবস',k:'nat',h:1}],
+    '4-14':[{t:'পহেলা বৈশাখ · বাংলা নববর্ষ',k:'bn',h:1}],
+    '5-1':[{t:'মে দিবস',k:'int',h:1}],
+    '8-5':[{t:'জুলাই গণ-অভ্যুত্থান দিবস',k:'nat',h:1,from:2025}],
+    '11-7':[{t:'জাতীয় বিপ্লব ও সংহতি দিবস',k:'nat',h:1,from:2026}],
+    '12-14':[{t:'শহীদ বুদ্ধিজীবী দিবস',k:'nat'}],
+    '12-16':[{t:'বিজয় দিবস',k:'nat',h:1}],
+    '12-24':[{t:'ক্রিসমাস ইভ',k:'rel'}],
+    '12-25':[{t:'বড়দিন',k:'rel',h:1}]
+  };
+  /* Hijri-date rules (follow the Hijri date shown in the app) */
+  var EV_HIJRI = [
+    {m:1,d:1,id:'hny',t:'ইসলামি নববর্ষ'}, {m:1,d:10,id:'ashura',t:'আশুরা'}, {m:3,d:12,id:'milad',t:'ঈদে মিলাদুন্নবী'},
+    {m:7,d:27,id:'meraj',t:'শবে মিরাজ'}, {m:8,d:15,id:'barat',t:'শবে বরাত'}, {m:9,d:1,id:'ram',t:'রমজানের প্রথম রোজা'},
+    {m:9,d:27,id:'qadr',t:'শবে কদর'}, {m:10,d:1,id:'fitr',t:'ঈদুল ফিতর'}, {m:12,d:9,id:'arafa',t:'আরাফার দিন'}, {m:12,d:10,id:'adha',t:'ঈদুল আজহা'}
+  ];
+  var GOV_IDS = {};
+  Object.keys(GOV_2026).forEach(function(k){ GOV_2026[k].forEach(function(e){ if (e.id) GOV_IDS[e.id] = 1; }); });
+
+  function eventsFor(y, m, d, dow){
+    var out = [], key = m + '-' + d;
+    (EV_FIXED[key] || []).forEach(function(e){
+      if (y === 2026 && GOV_2026[key]) return;               /* 2026: the official list below decides */
+      var h = e.h && (!e.from || y >= e.from);
+      out.push({ t:e.t, k:e.k, h:!!h });
+    });
+    if (y === 2026 && GOV_2026[key]) GOV_2026[key].forEach(function(e){ out.push({ t:e.t, k:e.k, h:true, moon:!!e.moon }); });
+    var hj = hijriDate(y, m, d, state.hijriShift);
+    EV_HIJRI.forEach(function(r){
+      if (r.m === hj.month && r.d === hj.day && !(y === 2026 && GOV_IDS[r.id])) out.push({ t:r.t, k:'rel', h:false, moon:true });
+    });
+    if (hj.month === 9 && hj.day >= 23 && dow === 5 && !(y === 2026 && GOV_IDS.bida)) out.push({ t:'জুমাতুল বিদা', k:'rel', h:false, moon:true });
+    var bn = bengaliDate(y, m, d);
+    if (bn.monthIdx === 10 && bn.day === 1) out.push({ t:'পহেলা ফাল্গুন · বসন্ত বরণ', k:'bn', h:false });
+    if (bn.monthIdx === 7 && bn.day === 1) out.push({ t:'নবান্ন উৎসব (১ অগ্রহায়ণ)', k:'bn', h:false });
+    if (bn.monthIdx === 8 && bn.day === 30) out.push({ t:'পৌষ সংক্রান্তি', k:'bn', h:false });
+    if (bn.monthIdx === 11 && bn.day === 30) out.push({ t:'চৈত্র সংক্রান্তি', k:'bn', h:false });
+    return out;
+  }
+  function nextHoliday(y, m, d){
+    if (y !== 2026) return null;                                /* only 2026 has the complete official list */
+    for (var i = 1; i <= 400; i++){
+      var dt = new Date(Date.UTC(y, m - 1, d + i)), ey = dt.getUTCFullYear(), em = dt.getUTCMonth() + 1, ed = dt.getUTCDate(), dw = dt.getUTCDay();
+      if (ey !== 2026) return null;
+      var hol = eventsFor(ey, em, ed, dw).filter(function(e){ return e.h; });
+      if (hol.length) return { n:i, d:ed, m:em, dow:dw, t:hol[0].t };
+    }
+    return null;
+  }
+  function eventsHTML(y, m, d, dow, isToday){
+    var evs = eventsFor(y, m, d, dow), wk = (dow === 5 || dow === 6);
+    var hol = wk || evs.some(function(e){ return e.h; });
+    var rows = '';
+    if (wk) rows += '<li class="ev h"><i></i><span class="t">সাপ্তাহিক ছুটি</span><span class="tg">শুক্র ও শনিবার</span></li>';
+    evs.forEach(function(e){
+      rows += '<li class="ev' + (e.h ? ' h' : '') + '"><i></i><span class="t">' + e.t + '</span><span class="tg">' + EV_TAG[e.k] + (e.moon ? EV_MOON : '') + '</span></li>';
+    });
+    var h = '<div class="ev-strip" aria-label="' + (isToday ? 'আজকের' : 'এই দিনের') + ' ছুটি ও বিশেষ দিন">'
+      + '<div class="ev-head"><div class="k">' + (isToday ? 'আজকের ছুটি ও বিশেষ দিন' : 'এই দিনের ছুটি ও বিশেষ দিন') + '</div>'
+      + '<span class="ev-status' + (hol ? ' hol' : '') + '">' + (hol ? 'ছুটির দিন' : 'কর্মদিবস') + '</span></div>';
+    h += rows ? '<ul class="ev-list">' + rows + '</ul>' : '<p class="ev-none">কোনো সরকারি ছুটি বা বিশেষ দিবস নেই।</p>';
+    if (!evs.some(function(e){ return e.h; })){
+      var nx = nextHoliday(y, m, d);
+      if (nx) h += '<div class="ev-next">পরবর্তী সরকারি ছুটি: <b>' + nx.t + '</b> · '
+        + (nx.n === 1 ? 'আগামীকাল' : bnNum(nx.n) + ' দিন পরে') + ' (' + WEEKDAYS_FULL[nx.dow] + ', ' + bnNum(nx.d) + ' ' + MONTHS[nx.m - 1] + ')</div>';
+    }
+    h += '<p class="ev-note">' + (y === 2026
+      ? 'সরকারি ছুটি ২০২৬ সালের অনুমোদিত তালিকা অনুযায়ী। ঈদ, শবে বরাত, আশুরা প্রভৃতির তারিখ চাঁদ দেখার ওপর নির্ভর করে বদলাতে পারে।'
+      : 'এই বছরের সরকারি ছুটির পূর্ণ তালিকা এখানে যুক্ত নেই; স্থায়ী জাতীয় ছুটি ও ধর্মীয় দিবস নিয়ম ধরে হিসাব করা, তাই তারিখ আনুমানিক।') + '</p></div>';
+    return h;
   }
 
   /* ---------- render: header bits ---------- */
@@ -1680,6 +1804,7 @@
       +     '<div class="cal-line"><div class="k">বাংলা তারিখ</div><div class="big">' + c.bnBig + '</div></div>'
       +     '<div class="cal-line"><div class="k">হিজরি তারিখ</div><div class="big">' + c.hjBig + '</div></div>'
       +   '</div>'
+      +   eventsHTML(y, m, d, dow, isToday)
       + '</div>'
       + '<section class="dv" id="divBox" aria-labelledby="dvTtl"></section>'
       + '<div class="wx" id="wxBox" style="--s:var(--' + s.key + ')" aria-live="polite"></div>';
