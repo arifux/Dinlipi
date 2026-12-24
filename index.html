@@ -519,6 +519,11 @@
   .ev-none{ margin:10px 0 0; font-size:16px; line-height:1.6; color:var(--dim); }
   .ev-next{ margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; line-height:1.6; color:var(--dim); }
   .ev-next b{ color:var(--ink); font-weight:600; }
+  .ev-btn{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-top:12px; padding:11px 14px; border-radius:12px; background:var(--fill); font-size:15px; font-weight:600; text-align:left; transition:background-color .15s, transform .15s; }
+  .ev-btn:hover{ background:var(--fill2); }
+  .ev-btn:active{ transform:scale(.985); }
+  .ev-btn svg{ flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; color:var(--dim); }
+  .ev-btn span{ display:flex; align-items:center; gap:10px; }
   .ev-note{ margin:8px 0 0; font-size:13px; line-height:1.6; color:var(--dim); }
   @media (max-width:420px){ .ev .t{ font-size:17px; } .ev .tg{ max-width:40%; } }
 
@@ -600,6 +605,33 @@
   .dlg-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 0 6px; }
   .dlg-foot .link{ font-size:16px; font-weight:600; color:var(--blue); padding:8px 12px; border-radius:10px; }
   .dlg-foot .link:hover{ background:var(--fill); }
+
+  /* ---------- full-year holiday calendar popup ---------- */
+  .hol-wrap{ grid-column:1 / -1; min-width:0; }
+  .hol-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px 14px; flex-wrap:wrap; margin-top:10px; }
+  .hol-year{ display:flex; align-items:center; gap:8px; }
+  .hol-year output{ min-width:64px; text-align:center; font-weight:700; font-size:18px; font-variant-numeric:tabular-nums; }
+  .hol-bar .seg{ height:32px; }
+  .hol-bar .seg button{ height:28px; padding:0 14px; font-size:14px; }
+  .hol-sum{ margin:12px 2px 0; font-size:15px; line-height:1.6; color:var(--dim); }
+  .hol-sum b{ color:var(--ink); font-weight:700; }
+  .hol-m{ margin:18px 4px 6px; font-size:14px; font-weight:600; color:var(--dim); }
+  .hol-list{ background:var(--card); border-radius:var(--r); overflow:hidden; }
+  .hol-r{ position:relative; display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:12px; align-items:start; width:100%; padding:12px 16px 12px 22px; text-align:left; border-bottom:1px solid var(--line); transition:background-color .15s; }
+  .hol-r:last-child{ border-bottom:0; }
+  .hol-r:hover{ background:var(--fill); }
+  .hol-r.h::before{ content:''; position:absolute; left:9px; top:14px; bottom:14px; width:4px; border-radius:2px; background:var(--s); }
+  .hol-r.today{ background:color-mix(in srgb, var(--s) 12%, transparent); }
+  .hol-r .dn{ text-align:center; line-height:1.2; }
+  .hol-r .dn b{ display:block; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .hol-r .dn small{ font-size:12.5px; color:var(--dim); }
+  .hol-r .tl{ display:block; font-weight:600; font-size:17px; line-height:1.45; }
+  .hol-r .tl + .tl{ margin-top:4px; }
+  .hol-r .tl small{ display:block; font-weight:400; font-size:13px; color:var(--dim); line-height:1.4; }
+  .hol-r .nw{ font-size:12.5px; font-weight:600; padding:2px 10px; border-radius:999px; background:var(--s); color:var(--on); white-space:nowrap; }
+  .hol-empty{ padding:16px; font-size:16px; color:var(--dim); }
+  .hol-note{ margin:14px 2px 4px; font-size:13px; line-height:1.7; color:var(--dim); }
+  @media (max-width:420px){ .hol-r{ grid-template-columns:42px minmax(0,1fr) auto; gap:10px; padding:11px 12px 11px 20px; } .hol-r .tl{ font-size:16px; } }
 
   /* ---------- crawlable content ---------- */
   .about{ margin-top:56px; display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
@@ -1122,6 +1154,7 @@
       if (nx) h += '<div class="ev-next">পরবর্তী সরকারি ছুটি: <b>' + nx.t + '</b> · '
         + (nx.n === 1 ? 'আগামীকাল' : bnNum(nx.n) + ' দিন পরে') + ' (' + WEEKDAYS_FULL[nx.dow] + ', ' + bnNum(nx.d) + ' ' + MONTHS[nx.m - 1] + ')</div>';
     }
+    h += '<button class="ev-btn" data-action="open-hol" data-value="' + y + '"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>সারা বছরের ছুটির ক্যালেন্ডার</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
     h += '<p class="ev-note">' + (y === 2026
       ? 'সরকারি ছুটি ২০২৬ সালের অনুমোদিত তালিকা অনুযায়ী। ঈদ, শবে বরাত, আশুরা প্রভৃতির তারিখ চাঁদ দেখার ওপর নির্ভর করে বদলাতে পারে।'
       : 'এই বছরের সরকারি ছুটির পূর্ণ তালিকা এখানে যুক্ত নেই; স্থায়ী জাতীয় ছুটি ও ধর্মীয় দিবস নিয়ম ধরে হিসাব করা, তাই তারিখ আনুমানিক।') + '</p></div>';
@@ -1862,7 +1895,62 @@
   /* ---------- date popup ---------- */
   var dlg = document.getElementById('dateDialog');
 
+  var popupMode = 'date', holYear = 0, holAll = false, HOL_DOW = ['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
+  function holidaysOfYear(y, all){
+    var out = [];
+    for (var m = 1; m <= 12; m++){
+      var n = new Date(y, m, 0).getDate();
+      for (var d = 1; d <= n; d++){
+        var dow = new Date(y, m - 1, d).getDay(), evs = eventsFor(y, m, d, dow);
+        if (!all) evs = evs.filter(function(e){ return e.h; });
+        if (evs.length) out.push({ m:m, d:d, dow:dow, evs:evs });
+      }
+    }
+    return out;
+  }
+  function renderHolidays(){
+    var y = holYear, s = SEASON[getSeason(state.month, state.day)];
+    var hols = holidaysOfYear(y, false), rows = holAll ? holidaysOfYear(y, true) : hols;
+    var prevOk = inRange(new Date(y - 1, 11, 31)), nextOk = inRange(new Date(y + 1, 0, 1));
+    dlg.style.setProperty('--s', 'var(--' + s.key + ')');
+    var h = '<div class="dlg-band"></div>'
+      + '<div class="dlg-head"><div><div class="dlg-date" id="dlgTitle">' + bnNum(y) + ' সালের ছুটি ও বিশেষ দিন</div>'
+      +   '<div class="dlg-dow">বাংলাদেশ · সাপ্তাহিক ছুটি শুক্র ও শনিবার</div></div>'
+      +   '<button class="x-btn" data-action="close-popup" aria-label="বন্ধ করুন">×</button></div>'
+      + '<div class="hol-wrap"><div class="hol-bar">'
+      +   '<div class="hol-year"><button class="nav-btn" data-action="hol-year" data-value="-1" aria-label="আগের বছর"' + (prevOk ? '' : ' disabled') + '>‹</button>'
+      +   '<output aria-live="polite">' + bnNum(y) + '</output>'
+      +   '<button class="nav-btn" data-action="hol-year" data-value="1" aria-label="পরের বছর"' + (nextOk ? '' : ' disabled') + '>›</button></div>'
+      +   '<div class="seg" role="group" aria-label="তালিকার ধরন">'
+      +   '<button data-action="hol-mode" data-value="hol" aria-pressed="' + (!holAll) + '">সরকারি ছুটি</button>'
+      +   '<button data-action="hol-mode" data-value="all" aria-pressed="' + holAll + '">সব বিশেষ দিন</button></div></div>'
+      + '<p class="hol-sum">' + (y === 2026
+          ? 'মোট <b>' + bnNum(hols.length) + ' দিন</b> সরকারি ছুটি, এর মধ্যে ' + bnNum(hols.filter(function(r){ return r.dow === 5 || r.dow === 6; }).length) + ' দিন শুক্র বা শনিবারে পড়েছে।'
+          : 'এই বছরের জানা স্থায়ী জাতীয় ছুটি <b>' + bnNum(hols.length) + ' দিন</b>; ঈদ, দুর্গাপূজা প্রভৃতির ছুটির তারিখ যুক্ত নেই।') + '</p>';
+    if (!rows.length) h += '<div class="hol-list"><div class="hol-empty">এই তালিকায় কিছু নেই।</div></div>';
+    var curM = 0, open = false;
+    rows.forEach(function(r){
+      if (r.m !== curM){
+        if (open) h += '</div>';
+        curM = r.m; open = true;
+        h += '<div class="hol-m">' + MONTHS[r.m - 1] + '</div><div class="hol-list">';
+      }
+      var isH = r.evs.some(function(e){ return e.h; }), isToday = (y === TODAY.y && r.m === TODAY.m && r.d === TODAY.d);
+      h += '<button class="hol-r' + (isH ? ' h' : '') + (isToday ? ' today' : '') + '" data-action="hol-go" data-value="' + y + '-' + r.m + '-' + r.d + '">'
+        + '<span class="dn"><b>' + bnNum(r.d) + '</b><small>' + HOL_DOW[r.dow] + '</small></span><span>';
+      r.evs.forEach(function(e){
+        h += '<span class="tl">' + e.t + '<small>' + EV_TAG[e.k] + (e.moon ? EV_MOON : '') + (holAll && !e.h ? '' : (e.h ? ' · সরকারি ছুটি' : '')) + '</small></span>';
+      });
+      h += '</span><span>' + (isToday ? '<span class="nw">আজ</span>' : '') + '</span></button>';
+    });
+    if (open) h += '</div>';
+    h += '<p class="hol-note">' + (y === 2026
+        ? 'ছুটির তালিকা ২০২৬ সালের অনুমোদিত সরকারি তালিকা অনুযায়ী। ঈদ, শবে বরাত, আশুরা প্রভৃতির তারিখ চাঁদ দেখার ওপর নির্ভর করে বদলাতে পারে; চূড়ান্ত তারিখ জনপ্রশাসন মন্ত্রণালয়ের বিজ্ঞপ্তিতে দেখুন। যেকোনো সারিতে চাপলে সেই দিনের বিবরণ খুলবে।'
+        : 'এই বছরের সরকারি ছুটির পূর্ণ তালিকা এখানে নেই। ধর্মীয় দিবসের তারিখ হিজরি পঞ্জিকা থেকে নিয়ম ধরে হিসাব করা, তাই আনুমানিক। যেকোনো সারিতে চাপলে সেই দিনের বিবরণ খুলবে।') + '</p></div>';
+    dlg.innerHTML = h;
+  }
   function renderPopup(){
+    if (popupMode === 'holidays') { renderHolidays(); return; }
     var y = state.year, m = state.month, d = state.day;
     var sun = calcSun(y, m, d), s = SEASON[getSeason(m, d)];
     var dow = new Date(y, m - 1, d).getDay();
@@ -1914,10 +2002,11 @@
   }
   dlg.addEventListener('cancel', function(e){ e.preventDefault(); closePopup(); });
   dlg.addEventListener('close', function(){
-    var el = document.querySelector('[data-action="open-date"][data-value="' + state.year + '-' + state.month + '-' + state.day + '"]');
+    var el = document.querySelector(popupMode === 'holidays' ? '[data-action="open-hol"]' : '[data-action="open-date"][data-value="' + state.year + '-' + state.month + '-' + state.day + '"]');
     if (el) el.focus();
   });
   dlg.addEventListener('keydown', function(e){
+    if (popupMode !== 'date') return;
     if (e.key === 'ArrowLeft') stepPopup(-1);
     else if (e.key === 'ArrowRight') stepPopup(1);
   });
@@ -1974,9 +2063,23 @@
       go(new Date(TODAY.y, TODAY.m - 1, TODAY.d));
     } else if (a === 'wx-day'){
       var wp = v.split('-'); go(new Date(+wp[0], +wp[1] - 1, +wp[2]));
+    } else if (a === 'open-hol'){
+      popupMode = 'holidays'; holYear = parseInt(v, 10) || state.year; holAll = false;
+      openPopup(); dlg.scrollTop = 0;
+    } else if (a === 'hol-year'){
+      var ny = holYear + parseInt(v, 10);
+      if (inRange(new Date(ny, 0, 1))) { holYear = ny; renderPopup(); dlg.scrollTop = 0; }
+    } else if (a === 'hol-mode'){
+      holAll = (v === 'all'); renderPopup();
+      var hm = dlg.querySelector('[data-action="hol-mode"][aria-pressed="true"]'); if (hm) hm.focus();
+    } else if (a === 'hol-go'){
+      var hp = v.split('-');
+      state.year = +hp[0]; state.month = +hp[1]; state.day = +hp[2]; state.view = 'day';
+      popupMode = 'date'; renderAll(); closePopup();
     } else if (a === 'open-date'){
       var p = v.split('-');
       state.year = +p[0]; state.month = +p[1]; state.day = +p[2];
+      popupMode = 'date';
       renderAll(); openPopup();
     } else if (a === 'popup-step'){
       stepPopup(parseInt(v, 10));
